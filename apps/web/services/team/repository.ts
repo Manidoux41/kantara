@@ -1,4 +1,6 @@
 import "server-only";
+
+import { repoRoot } from "@/lib/runtime-paths";
 import { randomUUID } from "node:crypto";
 import { mkdir, open, rename, unlink } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -69,5 +71,5 @@ export class TeamRepository {
   }
 }
 export function teamRepository() {
-  return new TeamRepository(resolve(/*turbopackIgnore: true*/ process.env.DEMO_TEAM_DATA_DIR ?? ".kantara-team"));
+  return new TeamRepository(resolve(/*turbopackIgnore: true*/ process.env.DEMO_TEAM_DATA_DIR ?? join(repoRoot, ".kantara-team")));
 }

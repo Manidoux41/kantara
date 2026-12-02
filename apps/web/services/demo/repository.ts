@@ -1,4 +1,6 @@
 import "server-only";
+
+import { repoRoot } from "@/lib/runtime-paths";
 import { randomUUID } from "node:crypto";
 import { mkdir, open, readdir, rename, unlink } from "node:fs/promises";
 import { resolve, join } from "node:path";
@@ -141,7 +143,7 @@ export function workspaceRepository(): WorkspaceRepository {
   const mode = process.env.DEMO_STORAGE ?? "file";
   if (mode === "memory") return memoryRepository;
   if (mode !== "file") throw new ApiError(503, "DEMO_STORAGE_CONFIG", "DEMO_STORAGE must be file or memory; PostgreSQL administration is not enabled yet.");
-  return new FileWorkspaceRepository(resolve(/*turbopackIgnore: true*/ process.env.DEMO_DATA_DIR ?? ".kantara-demo"));
+  return new FileWorkspaceRepository(resolve(/*turbopackIgnore: true*/ process.env.DEMO_DATA_DIR ?? join(repoRoot, ".kantara-demo")));
 }
 export async function recoverMemoryWorkspace(id: string): Promise<BusinessState | undefined> {
   return (await memoryRepository.read(id)) ?? undefined;

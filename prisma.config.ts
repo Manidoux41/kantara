@@ -1,6 +1,6 @@
 import { defineConfig } from "prisma/config";
 import { loadEnvConfig } from "@next/env";
-import { databaseUrl } from "./lib/database-config";
+import { databaseUrl } from "./apps/web/lib/database-config";
 
 loadEnvConfig(process.cwd());
 

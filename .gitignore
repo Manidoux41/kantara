@@ -45,3 +45,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+**/.next/
+**/next-env.d.ts
+apps/web/.next-agency-validation/
+apps/web/.next-agency-validation-tsconfig.json

@@ -1,4 +1,6 @@
 import "server-only";
+
+import { webRoot } from "@/lib/runtime-paths";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -23,7 +25,7 @@ export async function generateDocumentPdf(render: (khmerFontBase64: string) => s
   if (active >= 2) throw new ApiError(503, "PDF_BUSY", "PDF generation is busy. Please retry.");
   active++;
   try {
-    const font = await readFile(join(process.cwd(), "public/fonts/NotoSansKhmer.ttf"));
+    const font = await readFile(join(webRoot, "public/fonts/NotoSansKhmer.ttf"));
     const browser = await chromium.launch({ executablePath, args: serverless?.args, headless: true, timeout: 20000 });
     try {
       const context = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: "block" });

@@ -1,10 +1,10 @@
 import { loadEnvConfig } from "@next/env";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { hashPassword } from "../services/team/passwords";
-import { encryptAgency } from "../services/agency/crypto";
-import { getPrisma } from "../lib/prisma";
-import type { AgencyState } from "../services/agency/repository";
+import { hashPassword } from "../apps/web/services/team/passwords";
+import { encryptAgency } from "../apps/web/services/agency/crypto";
+import { getPrisma } from "../apps/web/lib/prisma";
+import type { AgencyState } from "../apps/web/services/agency/repository";
 
 loadEnvConfig(process.cwd());
 async function main() {

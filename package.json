@@ -3,13 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit",
-    "test": "tsx --conditions=react-server --test tests/*.test.ts",
-    "test:http": "tsx --test --test-concurrency=1 tests/http/*.test.ts",
+    "dev": "npm run dev --workspace=@kantara/web",
+    "build": "npm run build --workspace=@kantara/web",
+    "start": "npm run start --workspace=@kantara/web",
+    "lint": "npm run lint --workspace=@kantara/web",
+    "typecheck": "npm run typecheck --workspace=@kantara/web",
+    "test": "npm run test --workspace=@kantara/web",
+    "test:http": "npm run test:http --workspace=@kantara/web",
     "test:agency": "tsx scripts/validate-agency.ts",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
@@ -19,33 +19,38 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@next/env": "16.4.5",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "@sparticuz/chromium": "^153.0.0",
     "leaflet": "1.9.4",
     "next": "16.4.5",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "@prisma/client": "7.10.1",
-    "@next/env": "16.4.5",
-    "@prisma/adapter-pg": "7.10.1",
     "next-intl": "4.14.9",
     "pg": "8.23.1",
+    "playwright-core": "^1.58.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
     "server-only": "0.0.1",
-    "zod": "4.6.7",
-    "playwright-core": "^1.58.0"
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/leaflet": "1.9.22",
     "@tailwindcss/turbopack": "^4",
+    "@types/leaflet": "1.9.22",
     "@types/node": "^20",
+    "@types/pg": "8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
-    "tailwindcss": "^4",
-    "typescript": "^5",
-    "@types/pg": "8.23.1",
+    "pdfjs-dist": "^6.2.108",
     "prisma": "7.10.1",
+    "tailwindcss": "^4",
     "tsx": "4.23.15",
-    "pdfjs-dist": "^6.2.108"
-  }
+    "turbo": "^2.11.13",
+    "typescript": "^5"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
 }

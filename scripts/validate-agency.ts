@@ -6,22 +6,25 @@ import { once } from "node:events";
 import { join, resolve, dirname, relative } from "node:path";
 import { tmpdir } from "node:os";
 import { Client } from "pg";
-import { databaseUrl } from "../lib/database-config";
+import { databaseUrl } from "../apps/web/lib/database-config";
 
 loadEnvConfig(process.cwd());
 const schema = `kantara_validation_${randomUUID().replaceAll("-", "")}`;
-const dist = ".next-agency-validation";
-const configuration = ".next-agency-validation-tsconfig.json";
+const webRoot = resolve(process.cwd(), "apps/web");
+const distName = ".next-agency-validation";
+const configurationName = ".next-agency-validation-tsconfig.json";
+const dist = resolve(webRoot, distName);
+const configuration = resolve(webRoot, configurationName);
 const port = process.env.TEST_AGENCY_PORT ?? "3110";
 const production = process.argv.includes("--production");
 const environment = { ...process.env, NODE_ENV: production ? "production" : "development", AGENCY_MODE: "production", AGENCY_DB_SCHEMA: schema,
   ADMIN_EMAIL: "validation@example.invalid", ADMIN_PASSWORD: randomBytes(24).toString("base64url"),
   AGENCY_ENCRYPTION_KEY: randomBytes(32).toString("hex"), CONTACT_ENABLED: "false",
-  NEXT_DIST_DIR: dist, SITE_URL: `http://localhost:${port}`, TEST_BASE_URL: `http://localhost:${port}`, TEST_AGENCY_API: "true",
-  AGENCY_TEST_TSCONFIG: configuration,
+  NEXT_DIST_DIR: distName, SITE_URL: `http://localhost:${port}`, TEST_BASE_URL: `http://localhost:${port}`, TEST_AGENCY_API: "true",
+  AGENCY_TEST_TSCONFIG: configurationName,
 } satisfies NodeJS.ProcessEnv;
-async function command(command: string, args: string[]) {
-  const child = spawn(command, args, { env: environment, stdio: "inherit" });
+async function command(command: string, args: string[], cwd = process.cwd()) {
+  const child = spawn(command, args, { cwd, env: environment, stdio: "inherit" });
   const [code] = await once(child, "exit");
   if (code !== 0) throw new Error(`Validation command failed with exit code ${code}.`);
 }
@@ -39,7 +42,8 @@ async function verifyPdfTraces() {
       const trace: { files: string[] } = JSON.parse(await readFile(tracePath, "utf8"));
       const files = trace.files.map((file) => resolve(dirname(tracePath), file));
       for (const asset of ["node_modules/playwright-core/browsers.json", "public/fonts/NotoSansKhmer.ttf", "node_modules/@sparticuz/chromium/bin/chromium.br"]) {
-        if (!files.includes(resolve(asset))) throw new Error(`Missing PDF runtime asset in ${route}: ${asset}`);
+        const expected = asset.startsWith("public/") ? resolve(webRoot, asset) : resolve(process.cwd(), asset);
+        if (!files.includes(expected)) throw new Error(`Missing PDF runtime asset in ${route}: ${asset}`);
       }
       if (route.startsWith("team/")) {
         for (const file of files.filter((file) => file.startsWith(resolve("node_modules/playwright-core") + "/"))) {
@@ -72,12 +76,12 @@ async function main() {
       await db.query(await readFile(join(root, entry.name, "migration.sql"), "utf8"));
     }
     console.log("Created isolated PostgreSQL validation schema; production records are untouched.");
-    await command(process.execPath, ["node_modules/tsx/dist/cli.mjs", "--conditions=react-server", "scripts/bootstrap-agency.ts"]);
+    await command(process.execPath, [resolve(process.cwd(), "node_modules/tsx/dist/cli.mjs"), "--conditions=react-server", resolve(process.cwd(), "scripts/bootstrap-agency.ts")]);
     if (production) {
-      await command(process.execPath, ["node_modules/next/dist/bin/next", "build"]);
+      await command(process.execPath, [resolve(process.cwd(), "node_modules/next/dist/bin/next"), "build"], webRoot);
       await verifyPdfTraces();
     }
-    server = spawn(process.execPath, ["node_modules/next/dist/bin/next", production ? "start" : "dev", "--port", port], { env: environment, stdio: ["ignore", "pipe", "pipe"] });
+    server = spawn(process.execPath, [resolve(process.cwd(), "node_modules/next/dist/bin/next"), production ? "start" : "dev", "--port", port], { cwd: webRoot, env: environment, stdio: ["ignore", "pipe", "pipe"] });
     server.stdout?.on("data", (chunk: Buffer) => { serverLog = (serverLog + chunk.toString()).slice(-8000); });
     server.stderr?.on("data", (chunk: Buffer) => { serverLog = (serverLog + chunk.toString()).slice(-8000); });
     const deadline = Date.now() + 120000;
@@ -90,9 +94,9 @@ async function main() {
       await new Promise((resolve) => setTimeout(resolve, 1000));
     }
     if (!ready) throw new Error("Validation startup timed out.");
-    await command(process.execPath, ["node_modules/tsx/dist/cli.mjs", "--test", "--test-concurrency=1",
+    await command(process.execPath, [resolve(process.cwd(), "node_modules/tsx/dist/cli.mjs"), "--test", "--test-concurrency=1",
       "tests/http/agency-auth.test.ts", "tests/http/agency-business.test.ts", "tests/http/agency-dossiers.test.ts", "tests/http/agency-browser.test.ts",
-      "tests/http/agency-property-media.test.ts"]);
+      "tests/http/agency-property-media.test.ts"], webRoot);
     console.log("Production agency validation passed; all test data will be removed.");
   } catch (error) {
     if (serverLog) console.error(serverLog);
