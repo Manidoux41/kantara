@@ -22,7 +22,8 @@
     "server-only": "0.0.1",
     "zod": "4.6.7",
     "@kantara/database": "0.1.0",
-    "@kantara/pdf-renderer": "0.1.0"
+    "@kantara/pdf-renderer": "0.1.0",
+    "@kantara/contracts": "0.1.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",

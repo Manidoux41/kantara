@@ -1,10 +1,16 @@
 import { z } from "zod";
+import {
+  accountLoginSchema,
+  passwordSchema,
+  publicAccountSchema,
+  type PublicAccount,
+} from "@kantara/contracts";
 import { inquiryRecord, publicInquiryRecord, type PublicInquiry } from "@/lib/properties/inquiry";
 
 const text = z.string().trim().min(1).max(200);
 export const loginId = z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9._-]{3,49}$/);
-export const accountLogin = z.union([loginId, z.email().max(254).transform((value) => value.toLowerCase())]);
-export const passwordInput = z.string().min(12).max(128);
+export const accountLogin = accountLoginSchema;
+export const passwordInput = passwordSchema;
 export const candidateInput = z.strictObject({
   name: text, address: text, identityReference: text,
 });
@@ -79,7 +85,7 @@ export type TeamAccount = z.infer<typeof accountSchema>;
 export type Candidate = z.infer<typeof candidateSchema>;
 export type EmploymentInput = z.infer<typeof employmentInput>;
 export type TeamCommand = z.infer<typeof teamCommand>;
-export type TeamPublicAccount = Pick<TeamAccount, "id" | "login" | "name" | "role" | "agentId" | "active" | "mustChangePassword">;
+export type TeamPublicAccount = PublicAccount;
 export type TeamView = {
   revision: number; account: TeamPublicAccount; accounts?: (TeamPublicAccount & { notificationEmail?: string })[];
   candidates?: (Omit<Candidate, "documents"> & { documents: Omit<Candidate["documents"][number], "base64">[] })[];
@@ -89,8 +95,8 @@ export type TeamView = {
   inquiries: PublicInquiry[];
 };
 export const teamViewSchema = z.strictObject({
-  revision: z.number(), account: accountSchema.omit({ passwordHash: true }),
-  accounts: z.array(accountSchema.omit({ passwordHash: true })).optional(),
+  revision: z.number(), account: publicAccountSchema,
+  accounts: z.array(publicAccountSchema.extend({ notificationEmail: z.email().max(254).optional() })).optional(),
   candidates: z.array(candidateSchema.extend({ documents: z.array(candidateSchema.shape.documents.element.omit({ base64: true })) })).optional(),
   properties: z.array(z.strictObject({ id: z.string(), title: z.string(), location: z.string(), price: z.number(), transaction: z.string(), agentId: z.string().nullable() })),
   work: teamStateSchema.shape.work, audit: teamStateSchema.shape.audit.optional(),
