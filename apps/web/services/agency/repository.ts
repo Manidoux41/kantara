@@ -6,7 +6,7 @@ import { businessStateSchema } from "@/services/demo/repository";
 import type { BusinessState } from "@/lib/demo/business-types";
 import { decryptAgency, encryptAgency } from "./crypto";
 import { syncPublicProperties } from "./public";
-import type { Prisma } from "@/generated/prisma/client";
+import type { Prisma } from "@kantara/database/client";
 
 export type AgencyState = { version: 1; business: BusinessState; team: TeamState };
 export async function agencyTransaction<T>(operation: (state: AgencyState, tx: Prisma.TransactionClient) => T | Promise<T>, write = false): Promise<T> {

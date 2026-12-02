@@ -13,8 +13,6 @@
   },
   "dependencies": {
     "@next/env": "16.4.5",
-    "@prisma/adapter-pg": "7.10.1",
-    "@prisma/client": "7.10.1",
     "@sparticuz/chromium": "^153.0.0",
     "leaflet": "1.9.4",
     "next": "16.4.5",
@@ -24,7 +22,8 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "0.0.1",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "@kantara/database": "0.1.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",

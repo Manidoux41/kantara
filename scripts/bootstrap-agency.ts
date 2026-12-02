@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { hashPassword } from "../apps/web/services/team/passwords";
 import { encryptAgency } from "../apps/web/services/agency/crypto";
-import { getPrisma } from "../apps/web/lib/prisma";
+import { getPrisma } from "@kantara/database/client";
 import type { AgencyState } from "../apps/web/services/agency/repository";
 
 loadEnvConfig(process.cwd());

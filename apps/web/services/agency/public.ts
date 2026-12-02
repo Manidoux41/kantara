@@ -1,4 +1,4 @@
-import type { Prisma } from "@/generated/prisma/client";
+import type { Prisma } from "@kantara/database/client";
 import type { AgencyState } from "./repository";
 import type { Locale } from "@/lib/i18n/routing";
 import type { BusinessState } from "@/lib/demo/business-types";

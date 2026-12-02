@@ -20,8 +20,6 @@
   },
   "dependencies": {
     "@next/env": "16.4.5",
-    "@prisma/adapter-pg": "7.10.1",
-    "@prisma/client": "7.10.1",
     "@sparticuz/chromium": "^153.0.0",
     "leaflet": "1.9.4",
     "next": "16.4.5",

@@ -6,7 +6,7 @@ import { once } from "node:events";
 import { join, resolve, dirname, relative } from "node:path";
 import { tmpdir } from "node:os";
 import { Client } from "pg";
-import { databaseUrl } from "../apps/web/lib/database-config";
+import { databaseUrl } from "@kantara/database/config";
 
 loadEnvConfig(process.cwd());
 const schema = `kantara_validation_${randomUUID().replaceAll("-", "")}`;
