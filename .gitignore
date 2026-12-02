@@ -49,3 +49,6 @@ next-env.d.ts
 **/next-env.d.ts
 apps/web/.next-agency-validation/
 apps/web/.next-agency-validation-tsconfig.json
+
+# Prisma generated client
+/packages/database/generated/

@@ -24,7 +24,7 @@
     ],
     "paths": {
       "@/generated/*": [
-        "../../generated/*"
+        "../../packages/database/generated/*"
       ],
       "@/*": [
         "./*"

@@ -71,7 +71,7 @@ async function main() {
     await db.connect();
     await db.query(`CREATE SCHEMA "${schema}"`); created = true;
     await db.query(`SET search_path TO "${schema}"`);
-    const root = join(process.cwd(), "prisma/migrations");
+    const root = join(process.cwd(), "packages/database/prisma/migrations");
     for (const entry of (await readdir(root, { withFileTypes: true })).filter((item) => item.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
       await db.query(await readFile(join(root, entry.name, "migration.sql"), "utf8"));
     }
